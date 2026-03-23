@@ -1,0 +1,16 @@
+FROM node:18-bullseye-slim
+
+# Python3, pip, bwrap(bubblewrap) 설치
+RUN apt-get update && apt-get install -y python3 python3-pip bubblewrap && rm -rf /var/lib/apt/lists/*
+
+# 🌟 웜풀(Warm Pool): 샌드박스 내부 스크립트들이 즉각적으로 사용할 수 있도록 널리 쓰이는 패키지 사전 설치
+RUN pip3 install requests numpy pandas beautifulsoup4
+
+WORKDIR /app
+
+# 워커 실행에 필요한 bullmq만 직접 설치 (package.json 불필요)
+RUN npm install bullmq@4
+
+COPY . .
+
+CMD ["node", "index.js"]

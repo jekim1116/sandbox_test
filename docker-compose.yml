@@ -1,0 +1,52 @@
+version: '3.8'
+
+services:
+  # 1. 메시지 큐 (Redis)
+  redis:
+    image: redis:alpine
+    ports:
+      - "6379:6379"
+
+  # 2. 메인 API 서버
+  api-server:
+    build: ./api-server
+    ports:
+      - "3000:3000"
+    environment:
+      - REDIS_HOST=redis
+    depends_on:
+      - redis
+
+  # 3. Node.js 네이티브 워커 서버 (큐 전용 - 3개)
+  worker-node:
+    build:
+      context: ./worker-server
+      dockerfile: Dockerfile.node
+    deploy:
+      replicas: 3
+    environment:
+      - REDIS_HOST=redis
+      - QUEUE_NAME=queue:node
+    depends_on:
+      - redis
+    volumes:
+      - ./scripts:/app/scripts:ro
+    security_opt:
+      - "seccomp:unconfined"
+
+  # 4. Python 네이티브 워커 서버 (큐 전용 - 2개)
+  worker-python:
+    build:
+      context: ./worker-server
+      dockerfile: Dockerfile.python
+    deploy:
+      replicas: 2
+    environment:
+      - REDIS_HOST=redis
+      - QUEUE_NAME=queue:python
+    depends_on:
+      - redis
+    volumes:
+      - ./scripts:/app/scripts:ro
+    security_opt:
+      - "seccomp:unconfined"

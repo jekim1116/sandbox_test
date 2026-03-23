@@ -1,0 +1,6 @@
+{
+  "name": "worker-server",
+  "dependencies": {
+    "bullmq": "^4.12.0"
+  }
+}
